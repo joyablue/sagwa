@@ -584,3 +584,17 @@ a.fc:hover .open svg, a.fc:active .open svg { stroke: #fff; }
 .bgm.on .bgm-s { color: var(--accent); }
 @keyframes bgm-wave { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bgm.on .w1, .bgm.on .w2 { animation: none; } }
+
+/* tabs: three */
+.tabbar { grid-template-columns: repeat(3, 1fr); }
+/* dislike: single centered line */
+#dislike.on { display: flex; flex-direction: column; }
+#dislike .avoid { flex: 1; display: grid; place-items: center; padding-bottom: 120px; }
+#dislike .avoid p { margin: 0; font: 400 15px/1.6 var(--sans); letter-spacing: 0.22em; color: var(--sub); animation: avoid-in 0.9s ease 0.15s both; }
+@keyframes avoid-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+#dislike .avoid { flex: none; min-height: calc(100dvh - 250px); padding-bottom: 0; }
+#dislike .avoid { min-height: calc(100dvh - 320px); }
+
+/* home rows: label left, link arrow right */
+.stat > svg { width: 18px; height: 18px; flex: none; stroke: var(--accent); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: vb-nudge 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .stat > svg { animation: none; } }
