@@ -65,15 +65,18 @@
   document.addEventListener("selectstart", stop);
   document.addEventListener("copy", stop);
   document.addEventListener("cut", stop);
-  document.addEventListener("keydown", function (e) {
+  function onKey(e) {
     var k = (e.key || "").toLowerCase();
     var mod = e.ctrlKey || e.metaKey;
-    var bad = e.key === "F12" ||
+    var bad = e.key === "F12" || e.keyCode === 123 || e.code === "F12" ||
       (mod && e.shiftKey && (k === "i" || k === "j" || k === "c" || k === "k")) ||
       (mod && e.altKey && (k === "i" || k === "j" || k === "c" || k === "u")) ||
       (mod && (k === "u" || k === "s" || k === "p"));
-    if (bad) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+    if (bad) { e.preventDefault(); e.stopPropagation(); return false; }
+  }
+  document.addEventListener("keydown", onKey, true);
+  window.addEventListener("keydown", onKey, true);
+  document.addEventListener("keyup", onKey, true);
   setInterval(function () {
     var t = performance.now();
     (function () { debugger; })();
@@ -178,7 +181,7 @@
   var holder = document.getElementById("screens");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function show(id) {
-    if (!/^(home|field|dislike)$/.test(id) || !document.getElementById(id)) id = "home";
+    if (!/^(home|character|field|dislike)$/.test(id) || !document.getElementById(id)) id = "home";
     for (var i = 0; i < screens.length; i++) screens[i].classList.toggle("on", screens[i].id === id);
     for (var j = 0; j < tabs.length; j++) {
       var on = tabs[j].getAttribute("data-go") === id;
@@ -448,94 +451,84 @@
   window.addEventListener("hashchange", close);
 })();
 
-/* home playlist player */
+/* background music toggle (top right) */
 (function () {
-  var root = document.getElementById("plist");
-  if (!root) return;
-  var $ = function (id) { return document.getElementById(id); };
-  var play = $("pl-play"), next = $("pl-next"), t = $("pl-t"), bar = $("pl-bar"), fill = bar.firstChild, cEl = $("pl-c"), dEl = $("pl-d"), nEl = $("pl-n");
-  var list = [], i = 0, a = null;
-  function fmt(s) { if (!isFinite(s)) return "0:00"; return Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2); }
-  function show() {
-    var it = list[i]; t.textContent = it.title || ("Track " + (i + 1)); nEl.textContent = (i + 1) + " / " + list.length;
-    fill.style.width = "0"; cEl.textContent = "0:00"; dEl.textContent = "0:00";
+  var btn = document.getElementById("bgm"); if (!btn) return;
+  var st = btn.querySelector(".bgm-s"), a = null, on = false, resume = false, KEY = "bgm-off";
+  function paint() { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false"); btn.setAttribute("aria-label", on ? "배경음 끄기" : "배경음 켜기"); st.textContent = on ? "ON" : "OFF"; }
+  function save(off) { try { localStorage.setItem(KEY, off ? "1" : "0"); } catch (e) {} }
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function ensure(src) { if (!a) { a = new Audio(src || "songs/rain.mp3"); a.loop = true; a.volume = 0.6; a.preload = "auto"; } return a; }
+  function start(quiet) {
+    var p; try { p = ensure().play(); } catch (e) { p = null; }
+    if (p && p.then) p.then(function () { on = true; paint(); }, function () { on = false; paint(); });
+    else { on = true; paint(); }
   }
-  function load(auto) {
-    if (a) { a.pause(); a.removeAttribute("src"); a.load(); }
-    a = new Audio(list[i].src); show();
-    a.addEventListener("loadedmetadata", function () { dEl.textContent = fmt(a.duration); });
-    a.addEventListener("timeupdate", function () { var d = a.duration || 0; fill.style.width = d ? a.currentTime / d * 100 + "%" : "0"; cEl.textContent = fmt(a.currentTime); });
-    a.addEventListener("ended", function () { if (list.length > 1) { i = (i + 1) % list.length; load(true); } else { root.classList.remove("playing"); show(); } });
-    if (auto) a.play().then(function () { root.classList.add("playing"); }).catch(function () { root.classList.remove("playing"); });
-  }
-  play.addEventListener("click", function () {
-    if (!list.length) return;
-    if (!a) load(true);
-    else if (a.paused) { a.play().then(function () { root.classList.add("playing"); }).catch(function () {}); }
-    else { a.pause(); root.classList.remove("playing"); }
+  function stop() { if (a) a.pause(); on = false; paint(); }
+  btn.addEventListener("click", function () { if (on) { stop(); save(true); } else { save(false); start(); } });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { resume = on; if (a && on) a.pause(); }
+    else if (resume && a) { resume = false; a.play().catch(function () {}); }
   });
-  next.addEventListener("click", function () { if (list.length < 2) return; i = (i + 1) % list.length; load(true); });
-  bar.addEventListener("click", function (e) {
-    if (!a || !a.duration) return; var r = bar.getBoundingClientRect();
-    a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * a.duration;
+  paint();
+  fetch("media.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (m) {
+    var it = m && Array.isArray(m.plist) && m.plist[0]; ensure(it && it.src);
+    if (saved() !== "1") setTimeout(function () { start(true); }, 900);
   });
-  fetch("media.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
-    if (!Array.isArray(j.plist) || !j.plist.length) return;
-    list = j.plist; show(); play.disabled = false; next.disabled = list.length < 2;
-  }).catch(function () {});
 })();
 
-/* youtube audio via hidden player, driven by the custom playlist bar */
+/* avatar lightbox + view buttons */
 (function () {
-  var root = document.getElementById("plist"); if (!root) return;
-  var $ = function (id) { return document.getElementById(id); };
-  var play = $("pl-play"), t = $("pl-t"), bar = $("pl-bar"), fill = bar.firstChild, cEl = $("pl-c"), dEl = $("pl-d"), nEl = $("pl-n");
-  var host = $("yt-hide");
-  var ORIGIN = "https://www.youtube-nocookie.com", fr = null, dur = 0, cur = 0, state = -1;
-  function fmt(s) { if (!isFinite(s)) return "0:00"; return Math.floor(s / 60) + ":" + ("0" + Math.floor(s % 60)).slice(-2); }
-  function send(func, args) { try { fr.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), ORIGIN); } catch (e) {} }
-  function paint() {
-    root.classList.toggle("playing", state === 1 || state === 3);
-    fill.style.width = dur ? Math.min(100, cur / dur * 100) + "%" : "0";
-    cEl.textContent = fmt(cur); dEl.textContent = fmt(dur);
+  var btn = document.getElementById("ava-btn"), lb = document.getElementById("lb"), img = document.getElementById("lb-img"), x = document.getElementById("lb-x"), kEl = document.getElementById("lb-k"), tEl = document.getElementById("lb-t");
+  if (!lb) return;
+  var last = null;
+  var cache = {};
+  function warm(src) { if (cache[src]) return cache[src]; var im = new Image(); im.decoding = "async"; im.src = src; cache[src] = im.decode ? im.decode().catch(function () {}) : Promise.resolve(); return cache[src]; }
+  function open(src, from, k, t) {
+    last = from || null; kEl.textContent = k || ""; tEl.textContent = t || "";
+    if (img.getAttribute("src") !== src) img.src = src;
+    var shown = false;
+    function show() { if (shown) return; shown = true; lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); setTimeout(function () { x.focus({ preventScroll: true }); }, 60); }
+    warm(src).then(function () { return img.decode ? img.decode() : 0; }).then(show, show);
+    setTimeout(show, 700);
   }
-  window.addEventListener("message", function (e) {
-    if (!fr || e.source !== fr.contentWindow) return;
-    var d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
-    if (!d || typeof d !== "object") return;
-    if (d.event === "onReady") { try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), ORIGIN); } catch (x) {} }
-    var info = d.info; if (d.event === "infoDelivery" && info) {
-      if (typeof info.currentTime === "number") cur = info.currentTime;
-      if (typeof info.duration === "number" && info.duration > 0) dur = info.duration;
-      if (typeof info.playerState === "number") state = info.playerState;
-      paint();
-    }
-  });
-  play.addEventListener("click", function () { if (!fr) return; if (state === 1 || state === 3) send("pauseVideo"); else send("playVideo"); });
-  bar.addEventListener("click", function (e) { if (!fr || !dur) return; var r = bar.getBoundingClientRect(); send("seekTo", [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur, true]); });
-  fetch("media.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) {
-    var u = (j.youtube || "").trim(); if (!u || (Array.isArray(j.plist) && j.plist.length)) return;
-    var id = (u.match(/(?:youtu\.be\/|[?&]v=|embed\/)([\w-]{11})/) || [])[1], ls = (u.match(/[?&]list=([\w-]+)/) || [])[1];
-    if (!id && !ls) return;
-    var q = "enablejsapi=1&controls=0&playsinline=1&rel=0&origin=" + encodeURIComponent(location.origin);
-    fr = document.createElement("iframe");
-    fr.src = ORIGIN + "/embed/" + (id || "videoseries") + "?" + q + (ls ? "&list=" + ls : "");
-    fr.title = "YouTube audio"; fr.allow = "autoplay; encrypted-media";
-    fr.addEventListener("load", function () { try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), ORIGIN); } catch (x) {} });
-    host.appendChild(fr);
-    t.textContent = "대답해 줘"; nEl.textContent = ""; play.disabled = false;
-  }).catch(function () {});
-})();
-
-/* avatar lightbox */
-(function () {
-  var btn = document.getElementById("ava-btn"), lb = document.getElementById("lb"), img = document.getElementById("lb-img"), x = document.getElementById("lb-x");
-  if (!btn || !lb) return;
-  function open() { if (!img.getAttribute("src")) img.src = "images/avatar-large.webp"; lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); setTimeout(function () { x.focus({ preventScroll: true }); }, 60); }
-  function close() { if (!lb.classList.contains("open")) return; lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); try { btn.focus({ preventScroll: true }); } catch (e) {} }
-  btn.addEventListener("click", open);
+  var srcs = ["images/avatar-large.webp"];
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { srcs.push(b.getAttribute("data-view")); });
+  function preload() { srcs.forEach(warm); }
+  if (window.requestIdleCallback) window.addEventListener("load", function () { requestIdleCallback(preload, { timeout: 2500 }); }); else window.addEventListener("load", function () { setTimeout(preload, 1200); });
+  function close() { if (!lb.classList.contains("open")) return; lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); try { if (last) last.focus({ preventScroll: true }); } catch (e) {} }
+  if (btn) btn.addEventListener("click", function () { open("images/avatar-large.webp", btn, "PROFILE", "사과(沙果)"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (b) { b.addEventListener("click", function () { open(b.getAttribute("data-view"), b, b.getAttribute("data-k"), b.getAttribute("data-t")); }); });
   x.addEventListener("click", close);
-  lb.addEventListener("click", function (e) { if (e.target !== img) close(); });
+  lb.addEventListener("click", function (e) { if (!e.target.closest(".lb-card") || e.target.closest(".lb-x")) close(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   window.addEventListener("hashchange", close);
+})();
+
+/* tap to copy prompt */
+(function () {
+  var boxes = document.querySelectorAll("[data-pr]");
+  function fallback(s) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = s; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;user-select:text;-webkit-user-select:text";
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, s.length);
+      var ok = document.execCommand("copy"); document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+  Array.prototype.forEach.call(boxes, function (btn) {
+    var txt = btn.querySelector(".pr-text"), msg = btn.querySelector(".pr-msg"), timer = 0;
+    function flash(ok) {
+      msg.textContent = ok ? "복사됐어요" : "복사 실패";
+      btn.classList.toggle("done", ok); btn.classList.toggle("fail", !ok);
+      clearTimeout(timer);
+      timer = setTimeout(function () { msg.textContent = ""; btn.classList.remove("done", "fail"); }, 1800);
+    }
+    btn.addEventListener("click", function () {
+      var s = txt.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(s).then(function () { flash(true); }, function () { flash(fallback(s)); });
+      } else flash(fallback(s));
+    });
+  });
 })();

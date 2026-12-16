@@ -2,6 +2,11 @@
   "nai": [],
   "suno": [],
   "rp": [],
-  "plist": [],
-  "youtube": "https://youtu.be/Y1anq9gwgis?si=zNJPilBsGSC3M_NI"
+  "plist": [
+    {
+      "title": "RAIN",
+      "src": "songs/rain.mp3"
+    }
+  ],
+  "youtube": ""
 }

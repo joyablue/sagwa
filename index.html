@@ -16,7 +16,7 @@
 <canvas id="rain" aria-hidden="true"></canvas>
 <div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 32 32" width="60" height="60" aria-hidden="true"><path d="M16 9.4c-2.2-1.6-5.2-1.8-7.4.2-2.6 2.4-2.8 6.6-1 10.4 1.4 3 3.6 5.6 5.4 5.6 1.1 0 1.8-.6 3-.6s1.9.6 3 .6c1.8 0 4-2.6 5.4-5.6 1.8-3.8 1.6-8-1-10.4-2.2-2-5.2-1.8-7.4-.2z" fill="#e5484d"/><path d="M12 12.2c.6-1.4 1.8-2.2 3-2.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/><path d="M16 9.6c0-2.2.8-4 2.4-5.2" fill="none" stroke="#1b1a24" stroke-width="1.6" stroke-linecap="round"/><path d="M17.4 7.4c1.6-2 4-2.2 6-1.4-.8 2.2-3.4 3.4-6 1.4z" fill="#4fb36b"/></svg></div>
 <div class="app">
-  <header class="appbar"><span class="chip"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 9.4c-2.2-1.6-5.2-1.8-7.4.2-2.6 2.4-2.8 6.6-1 10.4 1.4 3 3.6 5.6 5.4 5.6 1.1 0 1.8-.6 3-.6s1.9.6 3 .6c1.8 0 4-2.6 5.4-5.6 1.8-3.8 1.6-8-1-10.4-2.2-2-5.2-1.8-7.4-.2z" fill="#e5484d"/><path d="M12 12.2c.6-1.4 1.8-2.2 3-2.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/><path d="M16 9.6c0-2.2.8-4 2.4-5.2" fill="none" stroke="#1b1a24" stroke-width="1.6" stroke-linecap="round"/><path d="M17.4 7.4c1.6-2 4-2.2 6-1.4-.8 2.2-3.4 3.4-6 1.4z" fill="#4fb36b"/></svg>홍사과</span></header>
+  <header class="appbar"><span class="chip"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 9.4c-2.2-1.6-5.2-1.8-7.4.2-2.6 2.4-2.8 6.6-1 10.4 1.4 3 3.6 5.6 5.4 5.6 1.1 0 1.8-.6 3-.6s1.9.6 3 .6c1.8 0 4-2.6 5.4-5.6 1.8-3.8 1.6-8-1-10.4-2.2-2-5.2-1.8-7.4-.2z" fill="#e5484d"/><path d="M12 12.2c.6-1.4 1.8-2.2 3-2.3" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/><path d="M16 9.6c0-2.2.8-4 2.4-5.2" fill="none" stroke="#1b1a24" stroke-width="1.6" stroke-linecap="round"/><path d="M17.4 7.4c1.6-2 4-2.2 6-1.4-.8 2.2-3.4 3.4-6 1.4z" fill="#4fb36b"/></svg>홍사과</span><button type="button" class="bgm" id="bgm" aria-pressed="false" aria-label="배경음 켜기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.500h3.200L12 5.500v13l-4.800-4H4z"/><path class="w1" d="M15.300 9.300a4 4 0 0 1 0 5.400"/><path class="w2" d="M17.800 6.800a7.500 7.500 0 0 1 0 10.400"/><path class="xx" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg><span class="bgm-k">배경음</span><b class="bgm-s">OFF</b></button></header>
   <main class="screens" id="screens">
     <section class="screen on" id="home" aria-label="Home">
       <div class="cover">
@@ -29,19 +29,28 @@
         </div>
       </div>
       <div class="stats">
+        <button class="stat" data-go="character"><span>Character<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><b>3</b></button>
         <button class="stat" data-go="field"><span>Field<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><b>4</b></button>
         <button class="stat" data-go="dislike"><span>Dislike<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><b>6</b></button>
       </div>
-      <section class="plist" id="plist" aria-label="추천곡 플레이리스트">
-        <div class="pl-head"><span class="pl-k">PLAYLIST</span><span class="pl-n" id="pl-n"></span></div>
-        <div class="pl-row">
-          <button type="button" class="pl-play" id="pl-play" aria-label="재생" disabled><svg class="pl" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg></button>
-          <div class="pl-mid"><b id="pl-t">추천곡 준비 중</b><div class="pl-bar" id="pl-bar"><i></i></div><div class="pl-time"><span id="pl-c">0:00</span><span id="pl-d">0:00</span></div></div>
-          <button type="button" class="pl-skip" id="pl-next" aria-label="다음 곡" disabled><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM17 6v12"/></svg></button>
-        </div>
-
-        <div class="yt-hide" id="yt-hide" aria-hidden="true"></div>
-            </section>
+    </section>
+    <section class="screen pad" id="character" aria-label="Character">
+      <h2 class="title">Character</h2>
+      <article class="cc m" style="--i:0">
+        <div class="cc-ph"><img src="images/main.webp" alt="" draggable="false" style="object-position:50% 8%"></div>
+        <header class="cc-h"><span class="cc-no">01</span><h3>백현(白賢)</h3><button type="button" class="pr pr-mini" data-pr aria-label="프롬프트 복사"><span class="pr-k">프롬프트</span><span class="pr-hint"><span class="pr-msg"></span><svg class="ic-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.500A2.500 2.500 0 0 1 7.500 4H15"/></svg><svg class="ic-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span class="pr-text" hidden>boy, short hair, 1.5::white hair::, 2::blunt bangs::, 1.2::rainbow bangs::, peach orange eyes, long white eyelashes, closed eyes, 3::jitome::, multiple simple ear piercings, ear cuff, 4::broad shoulders::, handsome, pale skin, -3::parted bangs::, 2::broad shoulders::</span></button></header>
+        <ul class="cc-list"><li><span class="k">연인</span><span class="v"><span class="v-in">루옌<button type="button" class="view-btn" data-view="images/couple.webp" data-k="MEMORY" data-t="백현 · 루옌" aria-label="루옌 추억 보기"><span>추억 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></span></li></ul>
+      </article>
+      <article class="cc f" style="--i:1">
+        <div class="cc-ph"><img src="images/avatar-large.webp" alt="" draggable="false" style="object-position:50% 42%"></div>
+        <header class="cc-h"><span class="cc-no">02</span><h3>사과(沙果)</h3><button type="button" class="pr pr-mini" data-pr aria-label="프롬프트 복사"><span class="pr-k">프롬프트</span><span class="pr-hint"><span class="pr-msg"></span><svg class="ic-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.500A2.500 2.500 0 0 1 7.500 4H15"/></svg><svg class="ic-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span><span class="pr-text" hidden>girl, 1.5::gradient eyes, peach orange eyes, tareme::, aegyo sal, peach orange blush, blush under eyes, 1.5:: white hair, blunt rainbow bangs ::, 1.2::double buns, heart shaped side buns, long pigtails::, wispy bangs, see-through bangs, sidelocks, loose hair strands, 1.3::white plush rabbit hair ornaments, rabbit-shaped hair clips on both buns::, fluffy white rabbit dolls</span></button></header>
+        <ul class="cc-list"></ul>
+      </article>
+      <article class="cc m3" style="--i:2">
+        <div class="cc-ph"><img src="images/minwoo.webp" alt="" draggable="false" style="object-position:50% 31%"></div>
+        <header class="cc-h"><span class="cc-no">03</span><h3>민우(旻宇)</h3></header>
+        <ul class="cc-list"><li><span class="k">특이사항</span><span class="v"><span class="v-in">백현의 첫사랑<button type="button" class="view-btn" data-view="images/memory.webp" data-k="MEMORY" data-t="백현 · 민우" aria-label="민우 추억 보기"><span>추억 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></span></li></ul>
+      </article>
     </section>
     <section class="screen pad" id="field" aria-label="Field">
       <h2 class="title">Field</h2>
@@ -67,18 +76,22 @@
   </main>
   <nav class="tabbar" aria-label="화면">
     <button class="tab on" data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11L12 3.500 20.500 11v8.500a1 1 0 0 1-1 1H15v-6H9v6H4.500a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="tab" data-go="character"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.800 3.700-6 7-6s6.200 2.200 7 6"/></svg><span>Char</span></button>
     <button class="tab" data-go="field"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg><span>Field</span></button>
     <button class="tab" data-go="dislike"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.500 6.500l11 11"/></svg><span>Dislike</span></button>
   </nav>
-  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="프로필 사진" aria-hidden="true">
-    <button type="button" class="lb-x" id="lb-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <img class="lb-img" id="lb-img" alt="" draggable="false">
-  </div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
     <header class="sheet-head"><button type="button" class="back" id="sheet-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><h2 id="sheet-title"></h2><span class="sheet-count" id="sheet-count"></span></header>
     <div class="sheet-body" id="sheet-body"></div>
   </div>
 </div>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="사진 보기" aria-hidden="true">
+    <figure class="lb-card" id="lb-card">
+      <div class="lb-grab" aria-hidden="true"></div>
+      <div class="lb-frame"><img class="lb-img" id="lb-img" alt="" draggable="false"></div>
+      <figcaption class="lb-cap"><span class="lb-k" id="lb-k"></span><span class="lb-t" id="lb-t"></span><button type="button" class="lb-x" id="lb-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></figcaption>
+    </figure>
+  </div>
 <div id="shield" aria-hidden="true"></div>
 <script src="app.js"></script>
 </body>
