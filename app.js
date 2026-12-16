@@ -282,7 +282,7 @@
 
 /* avatar lightbox + view buttons */
 (function () {
-  var btn = document.getElementById("ava-btn"), lb = document.getElementById("lb"), img = document.getElementById("lb-img"), x = document.getElementById("lb-x"), kEl = document.getElementById("lb-k"), tEl = document.getElementById("lb-t");
+  var btn = document.getElementById("ava-btn"), lb = document.getElementById("lb"), img = document.getElementById("lb-img"), x = document.getElementById("lb-x"), kEl = document.getElementById("lb-k"), chatEl = document.getElementById("lb-chat"), tEl = document.getElementById("lb-t");
   if (!lb) return;
   var last = null;
   var cache = {};
@@ -290,6 +290,16 @@
   function open(src, from, k, t) {
     last = from || null; kEl.textContent = k || ""; tEl.textContent = t || "";
     if (img.getAttribute("src") !== src) img.src = src;
+    var raw = from && from.getAttribute ? from.getAttribute("data-chat") : "";
+    chatEl.textContent = "";
+    chatEl.className = "lb-chat" + (from && from.getAttribute && from.getAttribute("data-chat-pos") ? " " + from.getAttribute("data-chat-pos") : "");
+    (raw ? raw.split("||") : []).forEach(function (m, n) {
+      var p = m.split("::"), who = p[0], li = document.createElement("li");
+      li.className = "lb-m " + (who === "백현" ? "me" : "you"); li.style.setProperty("--d", (0.6 + n * 0.8) + "s");
+      var nm = document.createElement("span"); nm.className = "n"; nm.textContent = who;
+      var tx = document.createElement("p"); tx.textContent = p.slice(1).join("::");
+      li.appendChild(nm); li.appendChild(tx); chatEl.appendChild(li);
+    });
     var shown = false;
     function show() { if (shown) return; shown = true; lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); setTimeout(function () { x.focus({ preventScroll: true }); }, 60); }
     warm(src).then(function () { return img.decode ? img.decode() : 0; }).then(show, show);

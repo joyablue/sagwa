@@ -598,3 +598,52 @@ a.fc:hover .open svg, a.fc:active .open svg { stroke: #fff; }
 /* home rows: label left, link arrow right */
 .stat > svg { width: 18px; height: 18px; flex: none; stroke: var(--accent); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: vb-nudge 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .stat > svg { animation: none; } }
+
+/* photo viewer: chat bubbles over the empty left side of the photo */
+.lb-frame { position: relative; }
+.lb-chat { list-style: none; margin: 0; padding: 0; position: absolute; left: 10px; top: 10px; width: 58%; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+.lb-m { display: flex; flex-direction: column; gap: 3px; max-width: 100%; opacity: 0; }
+.lb-m.you { align-self: flex-start; align-items: flex-start; transform-origin: 0 100%; }
+.lb-m.me { align-self: flex-start; align-items: flex-start; margin-left: 22px; transform-origin: 0 100%; }
+.lb.open .lb-m { animation: lb-pop 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15) var(--d, 0.6s) both; }
+.lb-m .n { font: 600 9px/1 var(--sans); letter-spacing: 0.14em; color: #6f6f78; padding: 0 5px; }
+.lb-m p { margin: 0; padding: 6px 11px; font: 400 11.5px/1.35 var(--sans); letter-spacing: 0; white-space: nowrap; box-shadow: 0 2px 10px -3px rgba(17, 17, 20, 0.22); }
+.lb-m.you p { background: rgba(255, 255, 255, 0.94); color: var(--ink); border-radius: 15px 15px 15px 4px; }
+.lb-m.me p { background: var(--accent); color: #fff; border-radius: 15px 15px 15px 4px; }
+@keyframes lb-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lb.open .lb-m { animation: none; opacity: 1; } }
+
+/* chat bubbles centered between the two people */
+.lb-chat.center { left: 26%; top: 5%; width: 36%; gap: 3px; align-items: stretch; }
+.lb-chat.center .lb-m.me { align-self: flex-start; margin-left: 0; }
+.lb-chat.center .lb-m.you { align-self: flex-end; align-items: flex-end; transform-origin: 100% 100%; }
+.lb-chat.center .lb-m.you p { border-radius: 15px 15px 4px 15px; }
+.lb-chat.center .lb-m.me p { border-radius: 15px 15px 15px 4px; }
+.lb-chat.center { left: 20%; }
+.lb-chat.center .lb-m .n { color: #fff; text-shadow: 0 1px 4px rgba(17, 17, 20, 0.6); }
+
+/* sharper bubble tails; 백현's tail on the opposite side */
+.lb-m p { position: relative; }
+.lb-m p::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; background: inherit; }
+.lb-m.you p, .lb-m.me p { border-radius: 15px; }
+.lb-m.you p::after { left: -5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.lb-m.me p::after { right: -5px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.lb-m.you p { border-bottom-left-radius: 3px; }
+.lb-m.me p { border-bottom-right-radius: 3px; }
+.lb-chat.center .lb-m.me p::after { right: auto; left: -5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.lb-chat.center .lb-m.you p::after { left: auto; right: -5px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.lb-chat.center .lb-m.me p { border-radius: 15px; border-bottom-left-radius: 3px; }
+.lb-chat.center .lb-m.you p { border-radius: 15px; border-bottom-right-radius: 3px; }
+
+/* 민우: bubbles in the lower gap between the two people */
+.lb-chat.center { top: 47%; left: 34%; width: 26%; gap: 4px; }
+.lb-chat.center .lb-m .n { background: rgba(17, 17, 20, 0.4); padding: 3px 7px 3px 8px; border-radius: 8px; text-shadow: none; }
+.lb-chat.center .lb-m .n { display: none; }
+
+/* cleaner backdrop: soft blur + light wash so the page behind reads as calm color, not noisy ghost text */
+.lb { background: rgba(255, 255, 255, 0.42); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15); }
+
+/* backdrop: plain opaque white */
+.lb { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lb-card { box-shadow: 0 18px 44px -16px rgba(17, 17, 20, 0.22), 0 0 0 1px rgba(17, 17, 20, 0.06); }
+.lb { align-items: center; }
